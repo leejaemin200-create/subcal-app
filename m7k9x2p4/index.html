@@ -13,7 +13,7 @@
   <link rel="icon" type="image/svg+xml" href="./icon.svg" />
   <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png" />
   <link rel="manifest" href="./manifest.json" />
-  <link rel="stylesheet" href="./styles.css?v=6" />
+  <link rel="stylesheet" href="./styles.css?v=7" />
 </head>
 <body>
   <div class="app-viewport">
@@ -55,35 +55,39 @@
         </div>
       </header>
 
-      <!-- Hero Amount with Rolling Odometer Counter -->
-      <section class="hero-summary">
-        <button class="hero-amount-btn" id="btnToggleMode" title="클릭하여 남은 결제 / 월 합계 전환">
-          <div class="odometer" id="heroAmount" aria-live="polite"></div>
-          <div class="hero-subtitle-wrap">
-            <span class="hero-subtitle" id="heroSubtitle">Remaining this month</span>
-          </div>
-        </button>
-      </section>
+      <!-- Responsive App Body (1-col on compact/iPhone, 2-col on wide PC desktop) -->
+      <div class="app-body">
+        <div class="desktop-left">
+          <!-- Hero Amount with Rolling Odometer Counter -->
+          <section class="hero-summary">
+            <button class="hero-amount-btn" id="btnToggleMode" title="클릭하여 남은 결제 / 월 합계 전환">
+              <div class="odometer" id="heroAmount" aria-live="polite"></div>
+              <div class="hero-subtitle-wrap">
+                <span class="hero-subtitle" id="heroSubtitle">Remaining this month</span>
+              </div>
+            </button>
+          </section>
 
-      <!-- Tactile Spiral-Bound Calendar Widget -->
-      <section class="calendar-section" aria-label="Subscription Calendar">
-        <div class="calendar-stack">
-          <!-- Stacked lower paper sheets peeking underneath -->
-          <div class="stack-paper stack-paper-2"></div>
-          <div class="stack-paper stack-paper-1"></div>
+          <!-- Tactile Spiral-Bound Calendar Widget -->
+          <section class="calendar-section" aria-label="Subscription Calendar">
+            <div class="calendar-stack">
+              <!-- Stacked lower paper sheets peeking underneath -->
+              <div class="stack-paper stack-paper-2"></div>
+              <div class="stack-paper stack-paper-1"></div>
 
-          <!-- 12 Realistic Metallic Spiral Binding Rings -->
-          <div class="spiral-rings" id="spiralRings" aria-hidden="true"></div>
+              <!-- 12 Realistic Metallic Spiral Binding Rings -->
+              <div class="spiral-rings" id="spiralRings" aria-hidden="true"></div>
 
-          <!-- Calendar Page Stage (hosts base page + curl overlay) -->
-          <div class="calendar-stage" id="calendarStage">
-            <div class="calendar-page" id="calendarPage"></div>
-          </div>
+              <!-- Calendar Page Stage (hosts base page + curl overlay) -->
+              <div class="calendar-stage" id="calendarStage">
+                <div class="calendar-page" id="calendarPage"></div>
+              </div>
+            </div>
+          </section>
         </div>
-      </section>
 
-      <!-- Upcoming / Monthly Subscription List with Progressive Edge Blur -->
-      <section class="upcoming-section">
+        <!-- Upcoming / Monthly Subscription List with Progressive Edge Blur -->
+        <section class="upcoming-section">
         <div class="upcoming-header">
           <div class="upcoming-title-group">
             <h2 class="upcoming-title" id="upcomingTitle">Upcoming</h2>
@@ -106,6 +110,7 @@
           <div class="scroll-fade-bottom" aria-hidden="true"></div>
         </div>
       </section>
+      </div>
 
       <!-- Slide-Up Modal Sheet Overlay (backdrop sibling of sheet for 100% solid sheet surface) -->
       <div class="sheet-backdrop" id="sheetBackdrop" aria-hidden="true"></div>
@@ -153,10 +158,10 @@
     </main>
   </div>
 
-  <script src="./icons.js?v=6"></script>
-  <script src="./curl.js?v=6"></script>
-  <script src="./sync.js?v=6"></script>
-  <script src="./ai.js?v=6"></script>
-  <script src="./app.js?v=6"></script>
+  <script src="./icons.js?v=7"></script>
+  <script src="./curl.js?v=7"></script>
+  <script src="./sync.js?v=7"></script>
+  <script src="./ai.js?v=7"></script>
+  <script src="./app.js?v=7"></script>
 </body>
 </html>
