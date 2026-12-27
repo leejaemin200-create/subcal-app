@@ -1,6 +1,7 @@
 (function (root) {
   const { BRAND_PRESETS, CUSTOM_COLORS, CATEGORIES, renderBrandIcon } = root.SubCal.Icons;
   const { runPageCurl } = root.SubCal.Curl;
+  const Sync = root.SubCal.Sync;
 
 const STORAGE_KEY = 'subcal_personal_v1';
 
@@ -118,7 +119,19 @@ const I18N = {
     pinRemovedToast: 'PIN 잠금이 해제되었어요',
     pinCancel: '취소',
     iphoneTipTitle: 'iPhone 홈 화면에 앱으로 설치하기',
-    iphoneTipBody: 'Safari 하단 공유 버튼(↑) → "홈 화면에 추가"를 누르면 전체화면 개인 앱으로 오프라인에서도 바로 열립니다. 모든 구독 데이터는 내 아이폰 내부에만 저장됩니다.'
+    iphoneTipBody: 'Safari 하단 공유 버튼(↑) → "홈 화면에 추가"를 누르면 전체화면 개인 앱으로 오프라인에서도 바로 열립니다. 모든 구독 데이터는 내 아이폰 내부에만 저장됩니다.',
+    syncSection: 'PC ↔ iPhone 실시간 연동',
+    syncTitle: '암호화 클라우드 동기화',
+    syncConnected: '연결됨 · 종단간 암호화(AES-256) 자동 동기화',
+    syncDisconnected: '미연결 · 이 기기에만 저장 중',
+    syncNowBtn: '지금 동기화',
+    syncKeyBtn: '키 입력',
+    syncUnlinkBtn: '해제',
+    syncPairedToast: 'PC ↔ iPhone 실시간 연동이 연결되었어요 ✓',
+    syncDoneToast: '동기화가 완료되었어요 ✓',
+    syncFailToast: '동기화에 실패했어요. 네트워크를 확인해 주세요',
+    syncPrompt: 'PC와 연동할 동기화 키를 붙여넣으세요:',
+    syncUnlinkedToast: '클라우드 연동이 해제되었어요'
   },
   en: {
     appTitle: 'Subscriptions',
@@ -230,7 +243,19 @@ const I18N = {
     pinRemovedToast: 'PIN lock removed',
     pinCancel: 'Cancel',
     iphoneTipTitle: 'Install as an iPhone App',
-    iphoneTipBody: 'In Safari, tap Share (↑) → "Add to Home Screen" for full-screen offline use. All subscription data stays strictly on your device.'
+    iphoneTipBody: 'In Safari, tap Share (↑) → "Add to Home Screen" for full-screen offline use. All subscription data stays strictly on your device.',
+    syncSection: 'PC ↔ iPhone Cloud Sync',
+    syncTitle: 'Encrypted Auto-Sync',
+    syncConnected: 'Connected · E2E AES-256 live sync',
+    syncDisconnected: 'Not linked · Stored on this device only',
+    syncNowBtn: 'Sync now',
+    syncKeyBtn: 'Enter key',
+    syncUnlinkBtn: 'Unlink',
+    syncPairedToast: 'PC ↔ iPhone cloud sync connected ✓',
+    syncDoneToast: 'Synced cleanly ✓',
+    syncFailToast: 'Sync failed. Check connection',
+    syncPrompt: 'Paste your SubCal sync key:',
+    syncUnlinkedToast: 'Cloud sync unlinked'
   }
 };
 
@@ -321,6 +346,7 @@ function defaultState() {
   return {
     subscriptions: [],
     paidOverrides: {}, // key: `${year}-${month}-${subId}` -> true/false
+    updatedAt: 0,
     settings: {
       lang: 'ko',
       displayCurrency: 'KRW',
@@ -363,6 +389,7 @@ function loadState() {
     return {
       subscriptions: subs,
       paidOverrides: parsed.paidOverrides && typeof parsed.paidOverrides === 'object' ? parsed.paidOverrides : {},
+      updatedAt: Number(parsed.updatedAt) || 0,
       settings
     };
   } catch {
@@ -370,11 +397,17 @@ function loadState() {
   }
 }
 
-function saveState() {
+function saveState(skipCloudPush = false) {
+  if (!skipCloudPush) {
+    state.updatedAt = Date.now();
+  }
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
   } catch (e) {
     console.warn('Failed to persist state:', e);
+  }
+  if (!skipCloudPush && Sync) {
+    Sync.schedulePush();
   }
 }
 
@@ -1564,6 +1597,22 @@ function openInfoSheet() {
       </div>
     </div>
 
+    <div class="setting-section-title">${tr.syncSection}</div>
+    <div class="setting-row">
+      <div>
+        <div class="setting-label">${tr.syncTitle}</div>
+        <div class="setting-desc">${Sync && Sync.getSyncKey() ? tr.syncConnected : tr.syncDisconnected}</div>
+      </div>
+      <div style="display:flex; gap:6px; flex-shrink:0;">
+        ${Sync && Sync.getSyncKey() ? `
+          <button class="btn btn-primary btn-sm" id="btnSyncNow">${tr.syncNowBtn}</button>
+          <button class="btn btn-danger btn-sm" id="btnSyncUnlink">${tr.syncUnlinkBtn}</button>
+        ` : `
+          <button class="btn btn-primary btn-sm" id="btnSyncKey">${tr.syncKeyBtn}</button>
+        `}
+      </div>
+    </div>
+
     <div class="setting-section-title">${tr.securitySection}</div>
     <div class="setting-row">
       <div>
@@ -1620,6 +1669,31 @@ function openInfoSheet() {
     renderAll(true);
     openInfoSheet();
   });
+
+  if ($('btnSyncNow')) {
+    $('btnSyncNow').onclick = async () => {
+      const ok = await Sync.pullAndReconcile({ pushIfEmpty: true });
+      showToast(ok ? tr.syncDoneToast : tr.syncFailToast);
+    };
+  }
+  if ($('btnSyncKey')) {
+    $('btnSyncKey').onclick = async () => {
+      const input = prompt(tr.syncPrompt);
+      if (!input || !input.trim()) return;
+      Sync.setSyncKey(input.trim());
+      const ok = await Sync.pullAndReconcile({ pushIfEmpty: true });
+      openInfoSheet();
+      showToast(ok ? tr.syncPairedToast : tr.syncFailToast);
+    };
+  }
+  if ($('btnSyncUnlink')) {
+    $('btnSyncUnlink').onclick = () => {
+      Sync.setSyncKey('');
+      updateSyncDot({ connected: false, status: 'idle' });
+      openInfoSheet();
+      showToast(tr.syncUnlinkedToast);
+    };
+  }
 
   if ($('btnSetPin')) $('btnSetPin').onclick = () => { closeSheet(); openPinLock('setup1'); };
   if ($('btnChangePin')) $('btnChangePin').onclick = () => { closeSheet(); openPinLock('setup1'); };
@@ -1917,6 +1991,15 @@ function maybeShowIosInstallBanner() {
   $('appShell').appendChild(banner);
 }
 
+function updateSyncDot(info) {
+  const dot = $('syncDot');
+  if (!dot) return;
+  dot.className = 'sync-dot';
+  if (info && info.connected && info.status) {
+    dot.classList.add(info.status);
+  }
+}
+
 function init() {
   buildSpiralRings();
   renderAll(false);
@@ -1924,6 +2007,32 @@ function init() {
   setupPinKeypad();
   registerServiceWorker();
   maybeShowIosInstallBanner();
+
+  if (Sync) {
+    const pairedFromQr = Sync.start({
+      getLocalState: () => state,
+      onRemoteState: (remote) => {
+        const localPin = state.settings.pinHash || null;
+        state = {
+          subscriptions: Array.isArray(remote.subscriptions) ? remote.subscriptions : [],
+          paidOverrides: remote.paidOverrides && typeof remote.paidOverrides === 'object' ? remote.paidOverrides : {},
+          updatedAt: Number(remote.updatedAt) || Date.now(),
+          settings: {
+            ...state.settings,
+            ...(remote.settings || {}),
+            pinHash: localPin,
+            demoClearedV2: true
+          }
+        };
+        saveState(true);
+        renderAll(true);
+      },
+      onStatus: updateSyncDot
+    });
+    if (pairedFromQr) {
+      showToast(t().syncPairedToast);
+    }
+  }
 
   if (state.settings.pinHash) {
     openPinLock('unlock');
