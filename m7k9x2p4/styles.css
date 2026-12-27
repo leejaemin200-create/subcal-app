@@ -148,6 +148,7 @@ button, .cal-cell, .sub-row, .lock-key {
 }
 
 .icon-btn {
+  position: relative;
   width: 34px;
   height: 34px;
   border-radius: 50%;
@@ -159,6 +160,41 @@ button, .cal-cell, .sub-row, .lock-key {
   justify-content: center;
   cursor: pointer;
   transition: background 0.16s ease, color 0.16s ease, transform 0.14s ease;
+}
+
+.sync-dot {
+  position: absolute;
+  top: 5px;
+  right: 5px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: transparent;
+  box-shadow: 0 0 0 1.5px var(--bg-app);
+  opacity: 0;
+  transition: opacity 0.2s ease, background 0.2s ease;
+}
+
+.sync-dot.synced {
+  background: #22C55E;
+  opacity: 1;
+}
+
+.sync-dot.syncing {
+  background: #3B82F6;
+  opacity: 1;
+  animation: syncPulse 1s infinite ease-in-out;
+}
+
+.sync-dot.offline,
+.sync-dot.error {
+  background: #F59E0B;
+  opacity: 1;
+}
+
+@keyframes syncPulse {
+  0%, 100% { transform: scale(1); opacity: 1; }
+  50% { transform: scale(1.35); opacity: 0.55; }
 }
 
 .icon-btn:hover {
