@@ -1195,18 +1195,126 @@ button, .cal-cell, .sub-row, .lock-key {
   color: var(--text-primary);
 }
 
-/* Preset Brand Picker Strip */
+/* Preset Brand Picker Strip (PC Mouse + Mobile Touch Optimized) */
+.preset-search-wrap {
+  position: relative;
+  margin-bottom: 8px;
+}
+
+.preset-search-input {
+  width: 100%;
+  height: 38px;
+  border-radius: 10px;
+  border: 1.5px solid var(--border-card);
+  background: var(--bg-subtle);
+  color: var(--text-primary);
+  font-family: inherit;
+  font-size: 14px;
+  padding: 0 32px 0 32px;
+  outline: none;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+@media (pointer: coarse) {
+  .preset-search-input {
+    font-size: 16px;
+  }
+}
+
+.preset-search-input:focus {
+  border-color: var(--text-primary);
+  background: var(--bg-card);
+}
+
+.preset-search-icon {
+  position: absolute;
+  left: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--text-muted);
+  pointer-events: none;
+  display: flex;
+}
+
+.preset-strip-wrap {
+  position: relative;
+  margin-bottom: 8px;
+}
+
 .preset-strip {
   display: flex;
   gap: 8px;
   overflow-x: auto;
-  padding: 2px 0 12px;
-  margin-bottom: 6px;
+  padding: 2px 2px 10px;
+  scroll-behavior: smooth;
+  -webkit-overflow-scrolling: touch;
   scrollbar-width: none;
 }
 
 .preset-strip::-webkit-scrollbar {
   display: none;
+}
+
+.preset-nav-btn {
+  display: none;
+  position: absolute;
+  top: 34px;
+  transform: translateY(-50%);
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 1px solid var(--border-card);
+  background: var(--bg-card);
+  color: var(--text-primary);
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.16);
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  z-index: 6;
+  transition: opacity 0.15s ease, transform 0.12s ease, background 0.12s ease;
+}
+
+.preset-nav-btn:hover {
+  background: var(--bg-subtle);
+}
+
+.preset-nav-btn:active {
+  transform: translateY(-50%) scale(0.92);
+}
+
+.preset-nav-btn.left { left: -6px; }
+.preset-nav-btn.right { right: -6px; }
+.preset-nav-btn.hidden { opacity: 0; pointer-events: none; }
+
+/* PC mouse/trackpad enhancements: visible slim scrollbar + arrow buttons + grab cursor */
+@media (hover: hover) and (pointer: fine) {
+  .preset-nav-btn {
+    display: flex;
+  }
+  .preset-strip {
+    cursor: grab;
+    scrollbar-width: thin;
+    scrollbar-color: var(--text-faint) transparent;
+    padding-bottom: 12px;
+  }
+  .preset-strip.dragging {
+    cursor: grabbing;
+    scroll-behavior: auto;
+  }
+  .preset-strip::-webkit-scrollbar {
+    display: block;
+    height: 5px;
+  }
+  .preset-strip::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  .preset-strip::-webkit-scrollbar-thumb {
+    background: var(--text-faint);
+    border-radius: 99px;
+  }
+  .preset-strip::-webkit-scrollbar-thumb:hover {
+    background: var(--text-muted);
+  }
 }
 
 .preset-chip {
