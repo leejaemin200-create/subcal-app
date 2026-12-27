@@ -20,23 +20,39 @@
     <main class="app-shell" id="appShell">
       <!-- Top Navigation Bar -->
       <header class="top-bar">
-        <button class="icon-btn" id="btnAdd" aria-label="Add subscription" title="구독 추가 (N)">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
-            <line x1="12" y1="5" x2="12" y2="19"></line>
-            <line x1="5" y1="12" x2="19" y2="12"></line>
-          </svg>
-        </button>
+        <div class="top-bar-left">
+          <button class="icon-btn" id="btnAdd" aria-label="Add subscription" title="구독 추가 (N)">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="12" y1="5" x2="12" y2="19"></line>
+              <line x1="5" y1="12" x2="19" y2="12"></line>
+            </svg>
+          </button>
+        </div>
 
         <h1 class="app-title" id="appTitle">Subscriptions</h1>
 
-        <button class="icon-btn" id="btnInfo" aria-label="Analytics & Settings" title="통계 및 설정">
-          <span class="sync-dot" id="syncDot" aria-hidden="true"></span>
-          <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-            <circle cx="12" cy="12" r="9.2"></circle>
-            <line x1="12" y1="11.2" x2="12" y2="16.2"></line>
-            <circle cx="12" cy="8.1" r="0.7" fill="currentColor" stroke="none"></circle>
-          </svg>
-        </button>
+        <div class="top-bar-right">
+          <button class="icon-btn ai-spark-btn" id="btnAi" aria-label="Gemini AI Assistant" title="제미나이 AI 비서 (A)">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M12 2.5C12.7 8.1 15.9 11.3 21.5 12C15.9 12.7 12.7 15.9 12 21.5C11.3 15.9 8.1 12.7 2.5 12C8.1 11.3 11.3 8.1 12 2.5Z" fill="url(#geminiSpark)"/>
+              <defs>
+                <linearGradient id="geminiSpark" x1="3" y1="3" x2="21" y2="21" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#4E8DF5"/>
+                  <stop offset="52%" stop-color="#9B72CB"/>
+                  <stop offset="100%" stop-color="#D96570"/>
+                </linearGradient>
+              </defs>
+            </svg>
+          </button>
+          <button class="icon-btn" id="btnInfo" aria-label="Analytics & Settings" title="통계 및 설정">
+            <span class="sync-dot" id="syncDot" aria-hidden="true"></span>
+            <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="9.2"></circle>
+              <line x1="12" y1="11.2" x2="12" y2="16.2"></line>
+              <circle cx="12" cy="8.1" r="0.7" fill="currentColor" stroke="none"></circle>
+            </svg>
+          </button>
+        </div>
       </header>
 
       <!-- Hero Amount with Rolling Odometer Counter -->
@@ -140,6 +156,7 @@
   <script src="./icons.js"></script>
   <script src="./curl.js"></script>
   <script src="./sync.js"></script>
+  <script src="./ai.js"></script>
   <script src="./app.js"></script>
 </body>
 </html>
