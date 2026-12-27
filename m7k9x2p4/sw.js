@@ -1,13 +1,13 @@
-const CACHE_NAME = 'subcal-pwa-v6';
+const CACHE_NAME = 'subcal-pwa-v7';
 const ASSETS = [
   './',
   './index.html',
-  './styles.css',
-  './icons.js',
-  './curl.js',
-  './sync.js',
-  './ai.js',
-  './app.js',
+  './styles.css?v=6',
+  './icons.js?v=6',
+  './curl.js?v=6',
+  './sync.js?v=6',
+  './ai.js?v=6',
+  './app.js?v=6',
   './manifest.json',
   './icon.svg',
   './apple-touch-icon.png',
@@ -35,7 +35,7 @@ self.addEventListener('fetch', (event) => {
   if (url.origin !== self.location.origin) return;
 
   event.respondWith(
-    fetch(event.request)
+    fetch(event.request, { cache: 'no-cache' })
       .then((res) => {
         if (res && res.status === 200 && res.type === 'basic') {
           const clone = res.clone();
