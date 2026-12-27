@@ -44,6 +44,7 @@ const I18N = {
     editSub: '구독 수정',
     serviceName: '서비스 이름',
     servicePlaceholder: '예: Netflix, ChatGPT Plus',
+    presetSearchPlaceholder: '구독 서비스 검색 (예: 넷플릭스, 쿠팡, GPT...)',
     price: '결제 금액',
     currency: '통화',
     cycle: '결제 주기',
@@ -184,6 +185,7 @@ const I18N = {
     editSub: 'Edit Subscription',
     serviceName: 'Service name',
     servicePlaceholder: 'e.g. Netflix, ChatGPT Plus',
+    presetSearchPlaceholder: 'Search presets (e.g. Netflix, Spotify, GPT...)',
     price: 'Price',
     currency: 'Currency',
     cycle: 'Billing cycle',
@@ -455,6 +457,7 @@ let lastHeroFormatted = '';
 let toastTimer = null;
 let aiChatHistory = [];
 let aiUndoSnapshot = null;
+let sheetCleanupFn = null;
 
 // DOM References
 const $ = (id) => document.getElementById(id);
@@ -1218,6 +1221,10 @@ function openSheet(html) {
 }
 
 function closeSheet() {
+  if (sheetCleanupFn) {
+    sheetCleanupFn();
+    sheetCleanupFn = null;
+  }
   sheetBackdropEl.classList.remove('open');
   sheetEl.classList.remove('open');
   sheetBackdropEl.setAttribute('aria-hidden', 'true');
@@ -1376,7 +1383,25 @@ function openSubscriptionForm(existingSub = null, presetDay = null) {
       <button class="sheet-close" id="btnCloseSheet">✕</button>
     </div>
 
-    <div class="preset-strip" id="presetStrip">${presetsHtml}</div>
+    <div class="preset-search-wrap">
+      <span class="preset-search-icon" aria-hidden="true">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="11" cy="11" r="8"></circle>
+          <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+        </svg>
+      </span>
+      <input class="preset-search-input" id="presetSearch" type="search" autocomplete="off" placeholder="${tr.presetSearchPlaceholder}" />
+    </div>
+
+    <div class="preset-strip-wrap">
+      <button type="button" class="preset-nav-btn left hidden" id="presetPrev" aria-label="Scroll presets left">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg>
+      </button>
+      <div class="preset-strip" id="presetStrip">${presetsHtml}</div>
+      <button type="button" class="preset-nav-btn right" id="presetNext" aria-label="Scroll presets right">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
+      </button>
+    </div>
 
     <form id="subForm">
       <div class="form-group">
@@ -1460,6 +1485,109 @@ function openSubscriptionForm(existingSub = null, presetDay = null) {
     sheetContentEl.querySelectorAll('.preset-chip').forEach((c) => c.classList.remove('selected'));
     sheetContentEl.querySelector('.preset-chip[data-preset=""]').classList.add('selected');
     fCustomBox.style.display = 'block';
+  }
+
+  const presetStrip = $('presetStrip');
+  const presetPrev = $('presetPrev');
+  const presetNext = $('presetNext');
+  const presetSearch = $('presetSearch');
+
+  // PC Mouse UX: wheel-to-horizontal scroll, left/right nav buttons, drag-to-scroll, and live search
+  function updatePresetArrows() {
+    if (!presetStrip || !presetPrev || !presetNext) return;
+    const maxScroll = presetStrip.scrollWidth - presetStrip.clientWidth;
+    presetPrev.classList.toggle('hidden', presetStrip.scrollLeft <= 4);
+    presetNext.classList.toggle('hidden', maxScroll <= 4 || presetStrip.scrollLeft >= maxScroll - 4);
+  }
+
+  if (presetStrip) {
+    presetStrip.addEventListener('wheel', (e) => {
+      if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) {
+        e.preventDefault();
+        presetStrip.scrollBy({ left: e.deltaY * 1.4, behavior: 'auto' });
+      }
+    }, { passive: false });
+
+    presetStrip.addEventListener('scroll', updatePresetArrows, { passive: true });
+    requestAnimationFrame(updatePresetArrows);
+
+    // Click-and-drag horizontal scrolling with mouse
+    let isDragging = false;
+    let dragStartX = 0;
+    let dragStartScroll = 0;
+    let didDrag = false;
+
+    presetStrip.addEventListener('mousedown', (e) => {
+      if (e.button !== 0) return;
+      isDragging = true;
+      didDrag = false;
+      dragStartX = e.clientX;
+      dragStartScroll = presetStrip.scrollLeft;
+      presetStrip.classList.add('dragging');
+    });
+
+    const onMouseMove = (e) => {
+      if (!isDragging) return;
+      const dx = e.clientX - dragStartX;
+      if (Math.abs(dx) > 5) didDrag = true;
+      presetStrip.scrollLeft = dragStartScroll - dx;
+    };
+
+    const onMouseUp = () => {
+      if (!isDragging) return;
+      isDragging = false;
+      presetStrip.classList.remove('dragging');
+    };
+
+    window.addEventListener('mousemove', onMouseMove);
+    window.addEventListener('mouseup', onMouseUp);
+    sheetCleanupFn = () => {
+      window.removeEventListener('mousemove', onMouseMove);
+      window.removeEventListener('mouseup', onMouseUp);
+    };
+
+    presetStrip.addEventListener('click', (e) => {
+      if (didDrag) {
+        e.preventDefault();
+        e.stopPropagation();
+        didDrag = false;
+      }
+    }, true);
+  }
+
+  if (presetPrev) {
+    presetPrev.onclick = () => presetStrip.scrollBy({ left: -210, behavior: 'smooth' });
+  }
+  if (presetNext) {
+    presetNext.onclick = () => presetStrip.scrollBy({ left: 210, behavior: 'smooth' });
+  }
+
+  if (presetSearch) {
+    const koAliases = {
+      netflix: '넷플릭스', spotify: '스포티파이', youtube: '유튜브', chatgpt: '챗지피티 지피티 gpt openai',
+      claude: '클로드', gemini: '제미나이', notion: '노션', figma: '피그마', dropbox: '드롭박스',
+      googleone: '구글원 구글 원', icloud: '아이클라우드 애플', coupang: '쿠팡 로켓와우 와우',
+      naver: '네이버 플러스', cursor: '커서', github: '깃허브 코파일럿', applemusic: '애플뮤직',
+      disney: '디즈니', tving: '티빙', adobe: '어도비 포토샵', onepassword: '원패스워드',
+      microsoft: '마이크로소프트 오피스 ms', melon: '멜론', baemin: '배민 배달의민족',
+      gym: '헬스 피트니스 필라테스', telecom: '통신비 skt kt lgu 인터넷'
+    };
+    presetSearch.addEventListener('input', () => {
+      const q = presetSearch.value.trim().toLowerCase();
+      presetStrip.querySelectorAll('.preset-chip').forEach((chip) => {
+        const key = chip.dataset.preset;
+        if (!key) {
+          chip.style.display = '';
+          return;
+        }
+        const name = (BRAND_PRESETS[key]?.name || '').toLowerCase();
+        const alias = koAliases[key] || '';
+        const match = !q || name.includes(q) || key.includes(q) || alias.includes(q);
+        chip.style.display = match ? '' : 'none';
+      });
+      presetStrip.scrollLeft = 0;
+      updatePresetArrows();
+    });
   }
 
   sheetContentEl.querySelectorAll('.preset-chip').forEach((chip) => {
