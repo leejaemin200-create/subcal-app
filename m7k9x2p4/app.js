@@ -319,7 +319,7 @@ function createStarterSubscriptions() {
 
 function defaultState() {
   return {
-    subscriptions: createStarterSubscriptions(),
+    subscriptions: [],
     paidOverrides: {}, // key: `${year}-${month}-${subId}` -> true/false
     settings: {
       lang: 'ko',
@@ -330,10 +330,16 @@ function defaultState() {
       soundEnabled: true,
       sortBy: 'date', // 'date' | 'priceDesc' | 'priceAsc' | 'name'
       heroMode: 'remaining', // 'remaining' | 'total' (only relevant on current month)
-      pinHash: null // SHA-256 hash of optional 4-digit personal PIN
+      pinHash: null, // SHA-256 hash of optional 4-digit personal PIN
+      demoClearedV2: true
     }
   };
 }
+
+const STARTER_IDS = new Set([
+  'sub_notion', 'sub_googleone', 'sub_spotify',
+  'sub_figma', 'sub_dropbox', 'sub_netflix'
+]);
 
 function loadState() {
   try {
@@ -341,10 +347,23 @@ function loadState() {
     if (!raw) return defaultState();
     const parsed = JSON.parse(raw);
     const def = defaultState();
+    let subs = Array.isArray(parsed.subscriptions) ? parsed.subscriptions : [];
+    const settings = { ...def.settings, ...(parsed.settings || {}) };
+
+    // If user previously loaded untouched starter demo items, clear them once cleanly
+    if (!parsed.settings?.demoClearedV2 && subs.length > 0 && subs.every((s) => STARTER_IDS.has(s.id))) {
+      subs = [];
+      settings.demoClearedV2 = true;
+      const cleaned = { subscriptions: subs, paidOverrides: {}, settings };
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(cleaned));
+      return cleaned;
+    }
+
+    settings.demoClearedV2 = true;
     return {
-      subscriptions: Array.isArray(parsed.subscriptions) ? parsed.subscriptions : def.subscriptions,
+      subscriptions: subs,
       paidOverrides: parsed.paidOverrides && typeof parsed.paidOverrides === 'object' ? parsed.paidOverrides : {},
-      settings: { ...def.settings, ...(parsed.settings || {}) }
+      settings
     };
   } catch {
     return defaultState();
