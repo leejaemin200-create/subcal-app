@@ -1,4 +1,4 @@
-const CACHE_NAME = 'subcal-pwa-v4';
+const CACHE_NAME = 'subcal-pwa-v5';
 const ASSETS = [
   './',
   './index.html',
@@ -6,6 +6,7 @@ const ASSETS = [
   './icons.js',
   './curl.js',
   './sync.js',
+  './ai.js',
   './app.js',
   './manifest.json',
   './icon.svg',
@@ -31,7 +32,6 @@ self.addEventListener('activate', (event) => {
 self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
   const url = new URL(event.request.url);
-  // Never intercept cross-origin Cloudflare sync API calls
   if (url.origin !== self.location.origin) return;
 
   event.respondWith(
