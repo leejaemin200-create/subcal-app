@@ -143,6 +143,10 @@ html, body {
   color: var(--text-primary);
 }
 
+button, .cal-cell, .sub-row, .lock-key {
+  touch-action: manipulation;
+}
+
 .icon-btn {
   width: 34px;
   height: 34px;
@@ -884,6 +888,7 @@ html, body {
   scrollbar-width: none;
   -ms-overflow-style: none;
   scroll-behavior: smooth;
+  -webkit-overflow-scrolling: touch;
 }
 
 .upcoming-list::-webkit-scrollbar {
@@ -1105,6 +1110,7 @@ html, body {
   padding: 4px 22px 26px;
   overflow-y: auto;
   scrollbar-width: thin;
+  -webkit-overflow-scrolling: touch;
 }
 
 .sheet-header {
@@ -1229,13 +1235,13 @@ html, body {
 .form-input,
 .form-select {
   width: 100%;
-  height: 42px;
+  height: 44px;
   border-radius: 12px;
   border: 1.5px solid var(--border-card);
   background: var(--bg-subtle);
   color: var(--text-primary);
   font-family: inherit;
-  font-size: 14.5px;
+  font-size: 16px;
   font-weight: 520;
   padding: 0 12px;
   outline: none;
@@ -1443,14 +1449,14 @@ html, body {
 }
 
 .rate-input {
-  width: 96px;
-  height: 34px;
+  width: 104px;
+  height: 36px;
   border-radius: 10px;
   border: 1.5px solid var(--border-card);
   background: var(--bg-subtle);
   color: var(--text-primary);
   font-family: inherit;
-  font-size: 13.5px;
+  font-size: 16px;
   font-weight: 600;
   text-align: right;
   padding: 0 10px;
@@ -1705,4 +1711,36 @@ html, body {
   color: var(--text-primary);
   display: block;
   margin-bottom: 2px;
+}
+
+/* Floating install banner shown ONLY in iPhone Safari before "Add to Home Screen" */
+.ios-install-banner {
+  position: absolute;
+  left: 14px;
+  right: 14px;
+  bottom: max(14px, env(safe-area-inset-bottom));
+  background: var(--text-primary);
+  color: var(--bg-app);
+  border-radius: 16px;
+  padding: 12px 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  box-shadow: 0 14px 32px rgba(0, 0, 0, 0.28);
+  z-index: 90;
+  font-size: 12.5px;
+  line-height: 1.4;
+}
+
+.ios-install-banner button {
+  background: rgba(255, 255, 255, 0.16);
+  color: inherit;
+  border: none;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  cursor: pointer;
+  font-size: 13px;
 }
