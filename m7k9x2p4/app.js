@@ -1877,12 +1877,34 @@ function registerServiceWorker() {
   }
 }
 
+function maybeShowIosInstallBanner() {
+  const isIos = /iphone|ipad|ipod/i.test(navigator.userAgent);
+  const isStandalone = window.navigator.standalone === true || window.matchMedia('(display-mode: standalone)').matches;
+  if (!isIos || isStandalone || sessionStorage.getItem('subcal_ios_tip_closed')) return;
+
+  const banner = document.createElement('div');
+  banner.className = 'ios-install-banner';
+  banner.innerHTML = `
+    <div>
+      <strong>홈 화면에 앱으로 추가하세요</strong><br/>
+      하단 공유 버튼(↑) → <b>홈 화면에 추가</b>를 누르면 주소창 없는 전용 앱으로 열립니다.
+    </div>
+    <button type="button" aria-label="닫기">✕</button>
+  `;
+  banner.querySelector('button').onclick = () => {
+    sessionStorage.setItem('subcal_ios_tip_closed', '1');
+    banner.remove();
+  };
+  $('appShell').appendChild(banner);
+}
+
 function init() {
   buildSpiralRings();
   renderAll(false);
   setupGestureFlip();
   setupPinKeypad();
   registerServiceWorker();
+  maybeShowIosInstallBanner();
 
   if (state.settings.pinHash) {
     openPinLock('unlock');
