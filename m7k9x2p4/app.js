@@ -2,6 +2,7 @@
   const { BRAND_PRESETS, CUSTOM_COLORS, CATEGORIES, renderBrandIcon } = root.SubCal.Icons;
   const { runPageCurl } = root.SubCal.Curl;
   const Sync = root.SubCal.Sync;
+  const AI = root.SubCal.AI;
 
 const STORAGE_KEY = 'subcal_personal_v1';
 
@@ -131,7 +132,23 @@ const I18N = {
     syncDoneToast: '동기화가 완료되었어요 ✓',
     syncFailToast: '동기화에 실패했어요. 네트워크를 확인해 주세요',
     syncPrompt: 'PC와 연동할 동기화 키를 붙여넣으세요:',
-    syncUnlinkedToast: '클라우드 연동이 해제되었어요'
+    syncUnlinkedToast: '클라우드 연동이 해제되었어요',
+    aiTitle: 'Gemini AI 비서',
+    aiKeyDesc: '무료 Google Gemini API 키를 한 번만 입력하면 아이폰과 PC 모두에서 말로 구독을 추가·수정·삭제할 수 있어요. 키는 AES-256으로 암호화되어 PC↔아이폰에 자동 연동됩니다.',
+    aiGetKey: '무료 Gemini API 키 발급받기 (Google AI Studio) ↗',
+    aiKeyPlaceholder: 'AIza... API 키 붙여넣기',
+    aiSaveKey: '연결하기',
+    aiChangeKey: '키 변경',
+    aiKeySavedToast: 'Gemini AI가 연결되었어요 ✨',
+    aiInputPlaceholder: '예: 매월 15일 넷플릭스 17000원 추가해줘',
+    aiThinking: '생각하는 중...',
+    aiUndo: '되돌리기',
+    aiUndoneToast: '방금 변경을 되돌렸어요',
+    aiChips: [
+      '매월 15일 넷플릭스 17000원 추가',
+      '매월 5일 ChatGPT Plus 20달러',
+      '이번 달 구독 요약해줘'
+    ]
   },
   en: {
     appTitle: 'Subscriptions',
@@ -255,7 +272,23 @@ const I18N = {
     syncDoneToast: 'Synced cleanly ✓',
     syncFailToast: 'Sync failed. Check connection',
     syncPrompt: 'Paste your SubCal sync key:',
-    syncUnlinkedToast: 'Cloud sync unlinked'
+    syncUnlinkedToast: 'Cloud sync unlinked',
+    aiTitle: 'Gemini AI Assistant',
+    aiKeyDesc: 'Enter a free Google Gemini API key once to add, edit, or delete subscriptions in plain language across both iPhone & PC. Your key is AES-256 encrypted and synced automatically.',
+    aiGetKey: 'Get free Gemini API key (Google AI Studio) ↗',
+    aiKeyPlaceholder: 'Paste AIza... API key',
+    aiSaveKey: 'Connect',
+    aiChangeKey: 'Key',
+    aiKeySavedToast: 'Gemini AI connected ✨',
+    aiInputPlaceholder: 'e.g. Add Netflix $17.99 on the 15th',
+    aiThinking: 'Thinking...',
+    aiUndo: 'Undo',
+    aiUndoneToast: 'Reverted last AI change',
+    aiChips: [
+      'Add Spotify $12.99 every 18th',
+      'Add ChatGPT Plus $20 on the 5th',
+      'Summarize my monthly spend'
+    ]
   }
 };
 
@@ -357,6 +390,7 @@ function defaultState() {
       sortBy: 'date', // 'date' | 'priceDesc' | 'priceAsc' | 'name'
       heroMode: 'remaining', // 'remaining' | 'total' (only relevant on current month)
       pinHash: null, // SHA-256 hash of optional 4-digit personal PIN
+      geminiApiKey: '', // Stored encrypted inside sync vault, never in code
       demoClearedV2: true
     }
   };
@@ -419,6 +453,8 @@ let viewMonth = nowDate.getMonth();
 let isFlipping = false;
 let lastHeroFormatted = '';
 let toastTimer = null;
+let aiChatHistory = [];
+let aiUndoSnapshot = null;
 
 // DOM References
 const $ = (id) => document.getElementById(id);
@@ -1757,6 +1793,236 @@ function openInfoSheet() {
   };
 }
 
+// ---------- Built-in Gemini AI Assistant Sheet ----------
+
+function applyAiActions(actions) {
+  const badges = [];
+  if (!Array.isArray(actions) || actions.length === 0) return badges;
+
+  aiUndoSnapshot = JSON.stringify({
+    subscriptions: state.subscriptions,
+    paidOverrides: state.paidOverrides
+  });
+
+  const findSub = (act) => {
+    if (act.id) {
+      const byId = state.subscriptions.find((s) => s.id === act.id);
+      if (byId) return byId;
+    }
+    const q = String(act.matchName || act.name || '').trim().toLowerCase();
+    if (!q) return null;
+    return state.subscriptions.find((s) => s.name.toLowerCase().includes(q));
+  };
+
+  for (const act of actions) {
+    if (!act || !act.type) continue;
+    if (act.type === 'add') {
+      const name = String(act.name || '').trim();
+      if (!name) continue;
+      const currency = act.currency === 'USD' ? 'USD' : 'KRW';
+      const price = Math.max(0, Number(act.price) || 0);
+      const day = Math.max(1, Math.min(31, parseInt(act.billingDay, 10) || new Date().getDate()));
+      const cycle = ['monthly', 'yearly', 'quarterly', 'weekly'].includes(act.cycle) ? act.cycle : 'monthly';
+      const item = {
+        id: `sub_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+        name,
+        price,
+        currency,
+        cycle,
+        billingDay: day,
+        billingMonth: Number.isInteger(act.billingMonth) ? Math.max(0, Math.min(11, act.billingMonth)) : new Date().getMonth(),
+        category: CATEGORIES[act.category] ? act.category : 'productivity',
+        iconKey: act.iconKey && BRAND_PRESETS[act.iconKey] ? act.iconKey : null,
+        customColor: CUSTOM_COLORS[Math.floor(Math.random() * CUSTOM_COLORS.length)],
+        customGlyph: '',
+        memo: String(act.memo || '').trim(),
+        paused: false
+      };
+      state.subscriptions.push(item);
+      badges.push({ text: `+ ${name} (${formatMoney(price, currency)} · ${day}일)`, isDel: false });
+    } else if (act.type === 'update') {
+      const target = findSub(act);
+      if (!target) continue;
+      if (act.name) target.name = String(act.name).trim();
+      if (act.price !== undefined && act.price !== null) target.price = Math.max(0, Number(act.price) || 0);
+      if (act.currency === 'KRW' || act.currency === 'USD') target.currency = act.currency;
+      if (act.cycle && ['monthly', 'yearly', 'quarterly', 'weekly'].includes(act.cycle)) target.cycle = act.cycle;
+      if (act.billingDay) target.billingDay = Math.max(1, Math.min(31, parseInt(act.billingDay, 10) || target.billingDay));
+      if (Number.isInteger(act.billingMonth)) target.billingMonth = Math.max(0, Math.min(11, act.billingMonth));
+      if (act.category && CATEGORIES[act.category]) target.category = act.category;
+      if (act.memo !== undefined) target.memo = String(act.memo || '').trim();
+      badges.push({ text: `✎ ${target.name}`, isDel: false });
+    } else if (act.type === 'delete') {
+      const target = findSub(act);
+      if (!target) continue;
+      state.subscriptions = state.subscriptions.filter((s) => s.id !== target.id);
+      badges.push({ text: `✕ ${target.name}`, isDel: true });
+    } else if (act.type === 'mark_paid') {
+      const target = findSub(act);
+      if (!target) continue;
+      const y = parseInt(act.year, 10) || viewYear;
+      const mZero = (parseInt(act.month, 10) || (viewMonth + 1)) - 1;
+      const key = `${y}-${mZero}-${target.id}-${target.billingDay}`;
+      state.paidOverrides[key] = act.paid !== false;
+      badges.push({ text: `✓ ${target.name}`, isDel: false });
+    }
+  }
+
+  if (badges.length > 0) {
+    saveState();
+    renderAll(true);
+  }
+  return badges;
+}
+
+function openAiSheet(forceKeyEdit = false) {
+  const tr = t();
+  const hasKey = Boolean(state.settings.geminiApiKey && state.settings.geminiApiKey.trim());
+
+  if (!hasKey || forceKeyEdit) {
+    openSheet(`
+      <div class="sheet-header">
+        <h3 class="sheet-title">✨ ${tr.aiTitle}</h3>
+        <button class="sheet-close" id="btnCloseSheet">✕</button>
+      </div>
+      <div class="ai-key-card">
+        <div class="ai-key-desc">${tr.aiKeyDesc}</div>
+        <a class="ai-link-btn" href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer">${tr.aiGetKey}</a>
+        <input class="form-input" id="fGeminiKey" type="password" placeholder="${tr.aiKeyPlaceholder}" value="${escapeAttr(state.settings.geminiApiKey || '')}" />
+        <div class="btn-row" style="margin-top:12px;">
+          ${hasKey ? `<button type="button" class="btn btn-secondary" id="btnCancelKey">${tr.cancel}</button>` : ''}
+          <button type="button" class="btn btn-primary" id="btnSaveKey">${tr.aiSaveKey}</button>
+        </div>
+      </div>
+    `);
+
+    $('btnCloseSheet').onclick = closeSheet;
+    if ($('btnCancelKey')) $('btnCancelKey').onclick = () => openAiSheet(false);
+    $('btnSaveKey').onclick = () => {
+      const val = ($('fGeminiKey').value || '').trim();
+      state.settings.geminiApiKey = val;
+      saveState();
+      if (val) {
+        showToast(tr.aiKeySavedToast);
+        openAiSheet(false);
+      } else {
+        closeSheet();
+      }
+    };
+    setTimeout(() => $('fGeminiKey')?.focus(), 160);
+    return;
+  }
+
+  const msgsHtml = aiChatHistory
+    .map((m, idx) => {
+      const isLastWithUndo = idx === aiChatHistory.length - 1 && m.canUndo && aiUndoSnapshot;
+      const badgesHtml = m.badges && m.badges.length
+        ? `<div class="ai-action-badges">${m.badges.map((b) => `<span class="ai-badge ${b.isDel ? 'del' : ''}">${escapeHtml(b.text)}</span>`).join('')}</div>`
+        : '';
+      return `
+        <div class="ai-msg ${m.role}">
+          <div>${escapeHtml(m.text)}</div>
+          ${badgesHtml}
+          ${isLastWithUndo ? `<button type="button" class="ai-undo-btn" id="btnAiUndo">↺ ${tr.aiUndo}</button>` : ''}
+        </div>
+      `;
+    })
+    .join('');
+
+  openSheet(`
+    <div class="sheet-header">
+      <h3 class="sheet-title">✨ ${tr.aiTitle}</h3>
+      <div style="display:flex; align-items:center; gap:6px;">
+        <button class="btn btn-secondary btn-sm" id="btnAiKeyEdit" style="height:28px; font-size:11.5px; padding:0 10px;">${tr.aiChangeKey}</button>
+        <button class="sheet-close" id="btnCloseSheet">✕</button>
+      </div>
+    </div>
+
+    ${aiChatHistory.length === 0 ? `
+      <div class="ai-chips" id="aiChips">
+        ${tr.aiChips.map((c) => `<button type="button" class="ai-chip" data-prompt="${escapeAttr(c)}">${escapeHtml(c)}</button>`).join('')}
+      </div>
+    ` : ''}
+
+    <div class="ai-messages" id="aiMessages">${msgsHtml}</div>
+
+    <form class="ai-input-bar" id="aiForm">
+      <input class="ai-input" id="aiInput" type="text" autocomplete="off" placeholder="${tr.aiInputPlaceholder}" />
+      <button class="ai-send-btn" id="aiSendBtn" type="submit" aria-label="Send">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="12" y1="19" x2="12" y2="5"></line>
+          <polyline points="5 12 12 5 19 12"></polyline>
+        </svg>
+      </button>
+    </form>
+  `);
+
+  $('btnCloseSheet').onclick = closeSheet;
+  $('btnAiKeyEdit').onclick = () => openAiSheet(true);
+
+  const msgsEl = $('aiMessages');
+  msgsEl.scrollTop = msgsEl.scrollHeight;
+
+  if ($('btnAiUndo')) {
+    $('btnAiUndo').onclick = () => {
+      if (!aiUndoSnapshot) return;
+      const snap = JSON.parse(aiUndoSnapshot);
+      state.subscriptions = snap.subscriptions || [];
+      state.paidOverrides = snap.paidOverrides || {};
+      aiUndoSnapshot = null;
+      saveState();
+      renderAll(true);
+      showToast(tr.aiUndoneToast);
+      openAiSheet(false);
+    };
+  }
+
+  async function submitPrompt(text) {
+    const clean = text.trim();
+    if (!clean || !AI) return;
+    aiChatHistory.push({ role: 'user', text: clean });
+    aiChatHistory.push({ role: 'bot', text: tr.aiThinking });
+    openAiSheet(false);
+
+    const sendBtn = $('aiSendBtn');
+    if (sendBtn) sendBtn.disabled = true;
+
+    try {
+      const result = await AI.askGemini(state.settings.geminiApiKey, clean, state);
+      aiChatHistory.pop(); // remove thinking
+      const badges = applyAiActions(result.actions);
+      aiChatHistory.push({
+        role: 'bot',
+        text: result.reply || (badges.length ? '완료했어요!' : '확인했어요.'),
+        badges,
+        canUndo: badges.length > 0
+      });
+    } catch (err) {
+      aiChatHistory.pop();
+      aiChatHistory.push({
+        role: 'error',
+        text: `오류: ${err.message || 'API 요청에 실패했어요. 키를 확인해 주세요.'}`
+      });
+    }
+    if (sheetEl.classList.contains('open')) openAiSheet(false);
+  }
+
+  sheetContentEl.querySelectorAll('.ai-chip').forEach((chip) => {
+    chip.onclick = () => submitPrompt(chip.dataset.prompt);
+  });
+
+  $('aiForm').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const input = $('aiInput');
+    if (!input) return;
+    const val = input.value;
+    input.value = '';
+    submitPrompt(val);
+  });
+
+  setTimeout(() => $('aiInput')?.focus(), 180);
+}
+
 // ---------- Utility & Global Listeners ----------
 
 function showToast(msg) {
@@ -2039,6 +2305,7 @@ function init() {
   }
 
   $('btnAdd').addEventListener('click', () => openSubscriptionForm());
+  $('btnAi').addEventListener('click', () => openAiSheet(false));
   $('btnInfo').addEventListener('click', () => openInfoSheet());
 
   $('btnToggleMode').addEventListener('click', () => {
@@ -2093,6 +2360,7 @@ function init() {
     if (e.key === 'ArrowRight') navigateMonth(1);
     else if (e.key === 'ArrowLeft') navigateMonth(-1);
     else if (e.key.toLowerCase() === 'n') openSubscriptionForm();
+    else if (e.key.toLowerCase() === 'a') openAiSheet(false);
     else if (e.key.toLowerCase() === 't') jumpToToday();
   });
 }
