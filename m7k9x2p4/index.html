@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="robots" content="noindex, nofollow, noarchive" />
-  <meta name="theme-color" content="#EDF2FB" id="metaThemeColor" />
+  <meta name="theme-color" content="#C6DCF9" id="metaThemeColor" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
@@ -13,16 +13,25 @@
   <link rel="icon" type="image/svg+xml" href="./icon.svg" />
   <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png" />
   <link rel="manifest" href="./manifest.json" />
-  <link rel="stylesheet" href="./styles.css?v=8" />
+  <link rel="stylesheet" href="./styles.css?v=9" />
 </head>
 <body>
   <div class="app-viewport">
     <main class="app-shell" id="appShell">
-      <!-- Ambient Liquid Glass Aurora Mesh Backdrop -->
+      <!-- Ambient Liquid Glass Aurora Mesh Backdrop + SVG Optical Refraction Filter -->
+      <svg width="0" height="0" style="position:absolute; pointer-events:none;" aria-hidden="true">
+        <defs>
+          <filter id="liquid-lens" x="-10%" y="-10%" width="120%" height="120%">
+            <feTurbulence type="fractalNoise" baseFrequency="0.012 0.018" numOctaves="2" seed="7" result="noise" />
+            <feDisplacementMap in="SourceGraphic" in2="noise" scale="6" xChannelSelector="R" yChannelSelector="G" />
+          </filter>
+        </defs>
+      </svg>
       <div class="liquid-ambient" aria-hidden="true">
         <span class="liquid-orb orb-1"></span>
         <span class="liquid-orb orb-2"></span>
         <span class="liquid-orb orb-3"></span>
+        <span class="liquid-orb orb-4"></span>
       </div>
 
       <!-- Top Navigation Bar -->
@@ -165,10 +174,10 @@
     </main>
   </div>
 
-  <script src="./icons.js?v=8"></script>
-  <script src="./curl.js?v=8"></script>
-  <script src="./sync.js?v=8"></script>
-  <script src="./ai.js?v=8"></script>
-  <script src="./app.js?v=8"></script>
+  <script src="./icons.js?v=9"></script>
+  <script src="./curl.js?v=9"></script>
+  <script src="./sync.js?v=9"></script>
+  <script src="./ai.js?v=9"></script>
+  <script src="./app.js?v=9"></script>
 </body>
 </html>
