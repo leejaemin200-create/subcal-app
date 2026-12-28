@@ -1211,7 +1211,7 @@ function renderAll(animateHero = false) {
   const metaTheme = $('metaThemeColor');
   if (metaTheme) {
     const color = uiStyle === 'liquid'
-      ? (state.settings.theme === 'dark' ? '#080C17' : '#EDF2FB')
+      ? (state.settings.theme === 'dark' ? '#070B18' : '#C6DCF9')
       : (state.settings.theme === 'dark' ? '#111114' : '#FFFFFF');
     metaTheme.setAttribute('content', color);
   }
