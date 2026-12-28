@@ -84,6 +84,9 @@ const I18N = {
     themeSetting: '화면 테마',
     themeLight: '라이트',
     themeDark: '다크',
+    uiStyleSetting: 'UI 스타일',
+    uiStyleLiquid: '리퀴드 글래스',
+    uiStyleClassic: '클래식',
     weekStart: '주 시작 요일',
     weekMon: '월요일',
     weekSun: '일요일',
@@ -225,6 +228,9 @@ const I18N = {
     themeSetting: 'Appearance',
     themeLight: 'Light',
     themeDark: 'Dark',
+    uiStyleSetting: 'UI Style',
+    uiStyleLiquid: 'Liquid Glass',
+    uiStyleClassic: 'Classic',
     weekStart: 'Week starts on',
     weekMon: 'Monday',
     weekSun: 'Sunday',
@@ -387,6 +393,7 @@ function defaultState() {
       displayCurrency: 'KRW',
       usdToKrw: 1450,
       theme: 'light',
+      uiStyle: 'liquid',
       weekStart: 'mon',
       soundEnabled: true,
       sortBy: 'date', // 'date' | 'priceDesc' | 'priceAsc' | 'name'
@@ -1197,10 +1204,17 @@ function bindCalendarEvents(occurrences) {
 // ---------- Full App Render ----------
 
 function renderAll(animateHero = false) {
+  const uiStyle = state.settings.uiStyle || 'liquid';
   document.documentElement.setAttribute('data-theme', state.settings.theme);
+  document.documentElement.setAttribute('data-style', uiStyle);
   document.documentElement.lang = state.settings.lang;
   const metaTheme = $('metaThemeColor');
-  if (metaTheme) metaTheme.setAttribute('content', state.settings.theme === 'dark' ? '#111114' : '#FFFFFF');
+  if (metaTheme) {
+    const color = uiStyle === 'liquid'
+      ? (state.settings.theme === 'dark' ? '#080C17' : '#EDF2FB')
+      : (state.settings.theme === 'dark' ? '#111114' : '#FFFFFF');
+    metaTheme.setAttribute('content', color);
+  }
   appTitleEl.textContent = t().appTitle;
 
   const occurrences = getMonthOccurrences(viewYear, viewMonth);
@@ -1742,6 +1756,14 @@ function openInfoSheet() {
       <div class="segmented">
         <button class="seg-btn ${state.settings.theme === 'light' ? 'active' : ''}" data-set="theme" data-val="light">${tr.themeLight}</button>
         <button class="seg-btn ${state.settings.theme === 'dark' ? 'active' : ''}" data-set="theme" data-val="dark">${tr.themeDark}</button>
+      </div>
+    </div>
+
+    <div class="setting-row">
+      <div class="setting-label">${tr.uiStyleSetting}</div>
+      <div class="segmented">
+        <button class="seg-btn ${(state.settings.uiStyle || 'liquid') === 'liquid' ? 'active' : ''}" data-set="uiStyle" data-val="liquid">${tr.uiStyleLiquid}</button>
+        <button class="seg-btn ${state.settings.uiStyle === 'classic' ? 'active' : ''}" data-set="uiStyle" data-val="classic">${tr.uiStyleClassic}</button>
       </div>
     </div>
 
@@ -2394,10 +2416,23 @@ function updateSyncDot(info) {
   }
 }
 
+function setupLiquidSheen() {
+  calendarStageEl.addEventListener('pointermove', (e) => {
+    if (e.pointerType !== 'mouse') return;
+    const rect = calendarPageEl.getBoundingClientRect();
+    if (!rect.width || !rect.height) return;
+    const x = ((e.clientX - rect.left) / rect.width) * 100;
+    const y = ((e.clientY - rect.top) / rect.height) * 100;
+    calendarPageEl.style.setProperty('--gx', `${x.toFixed(1)}%`);
+    calendarPageEl.style.setProperty('--gy', `${y.toFixed(1)}%`);
+  });
+}
+
 function init() {
   buildSpiralRings();
   renderAll(false);
   setupGestureFlip();
+  setupLiquidSheen();
   setupPinKeypad();
   registerServiceWorker();
   maybeShowIosInstallBanner();
