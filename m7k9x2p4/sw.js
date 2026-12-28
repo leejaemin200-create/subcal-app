@@ -1,13 +1,13 @@
-const CACHE_NAME = 'subcal-pwa-v8';
+const CACHE_NAME = 'subcal-pwa-v9';
 const ASSETS = [
   './',
   './index.html',
-  './styles.css?v=7',
-  './icons.js?v=7',
-  './curl.js?v=7',
-  './sync.js?v=7',
-  './ai.js?v=7',
-  './app.js?v=7',
+  './styles.css?v=8',
+  './icons.js?v=8',
+  './curl.js?v=8',
+  './sync.js?v=8',
+  './ai.js?v=8',
+  './app.js?v=8',
   './manifest.json',
   './icon.svg',
   './apple-touch-icon.png',
