@@ -2139,3 +2139,457 @@ button, .cal-cell, .sub-row, .lock-key {
     padding: 22px 24px 24px;
   }
 }
+
+/* ==========================================================================
+   LIQUID GLASS UI THEME (iOS 26 / macOS Tahoe Inspired Optical Glass System)
+   ========================================================================== */
+
+.liquid-ambient {
+  display: none;
+}
+
+[data-style="liquid"] {
+  --bg-canvas: #E9EFF9;
+  --bg-app: #EDF2FB;
+  --bg-card: rgba(255, 255, 255, 0.64);
+  --bg-subtle: rgba(255, 255, 255, 0.50);
+  --bg-hover: rgba(255, 255, 255, 0.78);
+  --border-subtle: rgba(255, 255, 255, 0.52);
+  --border-card: rgba(255, 255, 255, 0.76);
+  --text-primary: #0F1422;
+  --text-secondary: #47526A;
+  --text-muted: #76829B;
+  --text-faint: #B9C3D8;
+  --today-bg: linear-gradient(145deg, #273046 0%, #0D121F 100%);
+  --glass-specular: inset 0 1.5px 1px rgba(255, 255, 255, 0.94), inset 0 -1px 1px rgba(255, 255, 255, 0.28);
+  --glass-shadow: 0 18px 42px -12px rgba(22, 40, 82, 0.14), 0 4px 14px -3px rgba(22, 40, 82, 0.06);
+  --glass-pill-shadow: 0 6px 18px -6px rgba(22, 40, 82, 0.14), inset 0 1.5px 0 rgba(255, 255, 255, 0.92), inset 0 -1px 0 rgba(255, 255, 255, 0.25);
+  --paper-stack-1: rgba(255, 255, 255, 0.44);
+  --paper-stack-2: rgba(255, 255, 255, 0.26);
+}
+
+[data-style="liquid"][data-theme="dark"] {
+  --bg-canvas: #060913;
+  --bg-app: #080C17;
+  --bg-card: rgba(24, 30, 48, 0.56);
+  --bg-subtle: rgba(34, 42, 66, 0.48);
+  --bg-hover: rgba(54, 66, 100, 0.58);
+  --border-subtle: rgba(255, 255, 255, 0.10);
+  --border-card: rgba(255, 255, 255, 0.18);
+  --text-primary: #F5F7FF;
+  --text-secondary: #B7C2DC;
+  --text-muted: #8290B0;
+  --text-faint: #3C4762;
+  --today-bg: linear-gradient(145deg, #FFFFFF 0%, #DCE6FF 100%);
+  --today-fg: #0B1020;
+  --glass-specular: inset 0 1.5px 0.5px rgba(255, 255, 255, 0.26), inset 0 -1px 1px rgba(255, 255, 255, 0.06);
+  --glass-shadow: 0 22px 48px -12px rgba(0, 0, 0, 0.62), 0 6px 18px -4px rgba(0, 0, 0, 0.40);
+  --glass-pill-shadow: 0 8px 20px -6px rgba(0, 0, 0, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.24), inset 0 -1px 0 rgba(255, 255, 255, 0.05);
+  --paper-stack-1: rgba(26, 33, 52, 0.42);
+  --paper-stack-2: rgba(20, 26, 42, 0.26);
+}
+
+/* Ambient Refractive Aurora Orbs behind Glass */
+[data-style="liquid"] .liquid-ambient {
+  display: block;
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 0;
+  background: linear-gradient(155deg, #EAF0FC 0%, #F4EFFB 48%, #E7F5F4 100%);
+}
+
+[data-style="liquid"][data-theme="dark"] .liquid-ambient {
+  background: radial-gradient(circle at 20% 0%, #141E3A 0%, #080C17 52%, #060911 100%);
+}
+
+[data-style="liquid"] .liquid-orb {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(68px);
+  opacity: 0.78;
+  will-change: transform;
+  animation: liquidDrift 18s ease-in-out infinite alternate;
+}
+
+[data-style="liquid"] .orb-1 {
+  width: 340px;
+  height: 340px;
+  top: -90px;
+  left: -80px;
+  background: radial-gradient(circle, rgba(114, 178, 255, 0.48) 0%, rgba(114, 178, 255, 0) 72%);
+}
+
+[data-style="liquid"] .orb-2 {
+  width: 380px;
+  height: 380px;
+  top: 26%;
+  right: -110px;
+  background: radial-gradient(circle, rgba(196, 152, 255, 0.42) 0%, rgba(196, 152, 255, 0) 72%);
+  animation-delay: -6s;
+  animation-duration: 22s;
+}
+
+[data-style="liquid"] .orb-3 {
+  width: 340px;
+  height: 340px;
+  bottom: -90px;
+  left: 14%;
+  background: radial-gradient(circle, rgba(96, 224, 206, 0.38) 0%, rgba(96, 224, 206, 0) 72%);
+  animation-delay: -11s;
+  animation-duration: 20s;
+}
+
+[data-style="liquid"][data-theme="dark"] .orb-1 {
+  background: radial-gradient(circle, rgba(64, 132, 255, 0.34) 0%, rgba(64, 132, 255, 0) 72%);
+}
+
+[data-style="liquid"][data-theme="dark"] .orb-2 {
+  background: radial-gradient(circle, rgba(154, 92, 255, 0.30) 0%, rgba(154, 92, 255, 0) 72%);
+}
+
+[data-style="liquid"][data-theme="dark"] .orb-3 {
+  background: radial-gradient(circle, rgba(45, 212, 191, 0.24) 0%, rgba(45, 212, 191, 0) 72%);
+}
+
+@keyframes liquidDrift {
+  0% { transform: translate3d(0, 0, 0) scale(1); }
+  50% { transform: translate3d(24px, 18px, 0) scale(1.08); }
+  100% { transform: translate3d(-18px, 28px, 0) scale(0.96); }
+}
+
+[data-style="liquid"] .top-bar,
+[data-style="liquid"] .app-body {
+  position: relative;
+  z-index: 2;
+}
+
+/* Floating Liquid Glass Header Capsules */
+[data-style="liquid"] .icon-btn {
+  width: 36px;
+  height: 36px;
+  background: var(--bg-card);
+  backdrop-filter: blur(22px) saturate(190%);
+  -webkit-backdrop-filter: blur(22px) saturate(190%);
+  border: 1px solid var(--border-card);
+  box-shadow: var(--glass-pill-shadow);
+  color: var(--text-primary);
+  transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.18s ease, box-shadow 0.18s ease;
+}
+
+[data-style="liquid"] .icon-btn:hover {
+  background: var(--bg-hover);
+  transform: scale(1.06);
+}
+
+[data-style="liquid"] .icon-btn:active {
+  transform: scale(0.92);
+}
+
+[data-style="liquid"] .top-bar-right {
+  gap: 7px;
+}
+
+[data-style="liquid"] .hero-amount-btn:hover {
+  background: var(--bg-subtle);
+  backdrop-filter: blur(18px) saturate(170%);
+  -webkit-backdrop-filter: blur(18px) saturate(170%);
+  box-shadow: var(--glass-specular);
+}
+
+/* Frosted Crystal Desk Calendar Card */
+[data-style="liquid"] .calendar-page {
+  background: var(--bg-card);
+  backdrop-filter: blur(34px) saturate(200%);
+  -webkit-backdrop-filter: blur(34px) saturate(200%);
+  border: 1.2px solid var(--border-card);
+  box-shadow: var(--glass-shadow), var(--glass-specular);
+  overflow: hidden;
+}
+
+/* Interactive cursor-tracking refractive light sheen across calendar glass */
+[data-style="liquid"] .calendar-page::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: radial-gradient(
+    240px circle at var(--gx, 30%) var(--gy, 15%),
+    rgba(255, 255, 255, 0.46) 0%,
+    rgba(255, 255, 255, 0.10) 42%,
+    transparent 74%
+  );
+  opacity: 0.78;
+  transition: opacity 0.25s ease;
+  z-index: 0;
+}
+
+[data-style="liquid"][data-theme="dark"] .calendar-page::before {
+  background: radial-gradient(
+    260px circle at var(--gx, 30%) var(--gy, 15%),
+    rgba(190, 218, 255, 0.16) 0%,
+    rgba(190, 218, 255, 0.04) 44%,
+    transparent 74%
+  );
+}
+
+[data-style="liquid"] .calendar-page > * {
+  position: relative;
+  z-index: 1;
+}
+
+/* Layered Frosted Acrylic Stack Sheets beneath Calendar */
+[data-style="liquid"] .stack-paper {
+  backdrop-filter: blur(18px) saturate(170%);
+  -webkit-backdrop-filter: blur(18px) saturate(170%);
+  border: 1px solid var(--border-card);
+  box-shadow: 0 8px 20px rgba(22, 40, 82, 0.08), inset 0 -1px 0 rgba(255, 255, 255, 0.7);
+}
+
+[data-style="liquid"] .cal-nav-btn,
+[data-style="liquid"] .cal-today-pill {
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-subtle);
+  box-shadow: var(--glass-specular);
+}
+
+[data-style="liquid"] .cal-nav-btn:hover,
+[data-style="liquid"] .cal-today-pill:hover {
+  background: var(--bg-hover);
+}
+
+[data-style="liquid"] .cal-cell.is-today .cal-day-num {
+  background: var(--today-bg);
+  box-shadow: 0 6px 16px rgba(15, 23, 42, 0.26), inset 0 1px 0 rgba(255, 255, 255, 0.38);
+}
+
+[data-style="liquid"] .cal-day-badge {
+  background: rgba(255, 255, 255, 0.90);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.9);
+}
+
+[data-style="liquid"][data-theme="dark"] .cal-day-badge {
+  background: rgba(20, 26, 42, 0.88);
+  border-color: rgba(255, 255, 255, 0.22);
+}
+
+/* Translucent Crystalline Vellum Curl Flap */
+[data-style="liquid"] .curl-front-inner {
+  background: rgba(255, 255, 255, 0.86);
+  backdrop-filter: blur(22px) saturate(180%);
+  -webkit-backdrop-filter: blur(22px) saturate(180%);
+}
+
+[data-style="liquid"][data-theme="dark"] .curl-front-inner {
+  background: rgba(24, 30, 48, 0.88);
+}
+
+[data-style="liquid"] .curl-flap-surface {
+  background: linear-gradient(
+    to top,
+    rgba(218, 228, 246, 0.88) 0%,
+    rgba(244, 248, 255, 0.92) 18%,
+    rgba(255, 255, 255, 0.96) 42%,
+    rgba(242, 247, 255, 0.90) 76%,
+    rgba(226, 236, 252, 0.86) 100%
+  );
+}
+
+[data-style="liquid"][data-theme="dark"] .curl-flap-surface {
+  background: linear-gradient(
+    to top,
+    rgba(16, 22, 38, 0.92) 0%,
+    rgba(36, 46, 74, 0.90) 36%,
+    rgba(52, 66, 104, 0.88) 54%,
+    rgba(24, 32, 54, 0.90) 100%
+  );
+}
+
+/* Liquid Glass Sort Pill, Menu & Floating Subscription Rows */
+[data-style="liquid"] .sort-pill {
+  background: var(--bg-card);
+  backdrop-filter: blur(20px) saturate(185%);
+  -webkit-backdrop-filter: blur(20px) saturate(185%);
+  border: 1px solid var(--border-card);
+  box-shadow: var(--glass-pill-shadow);
+  color: var(--text-primary);
+}
+
+[data-style="liquid"] .sort-menu {
+  background: rgba(255, 255, 255, 0.82);
+  backdrop-filter: blur(32px) saturate(200%);
+  -webkit-backdrop-filter: blur(32px) saturate(200%);
+  border: 1px solid var(--border-card);
+  box-shadow: var(--glass-shadow), var(--glass-specular);
+}
+
+[data-style="liquid"][data-theme="dark"] .sort-menu {
+  background: rgba(22, 28, 46, 0.84);
+}
+
+/* Use transparent alpha mask instead of opaque white bars over aurora mesh */
+[data-style="liquid"] .scroll-fade-top,
+[data-style="liquid"] .scroll-fade-bottom {
+  display: none;
+}
+
+[data-style="liquid"] .upcoming-list {
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 18px, #000 calc(100% - 26px), transparent 100%);
+  mask-image: linear-gradient(to bottom, transparent 0%, #000 18px, #000 calc(100% - 26px), transparent 100%);
+  padding-top: 8px;
+}
+
+[data-style="liquid"] .sub-row {
+  background: rgba(255, 255, 255, 0.42);
+  backdrop-filter: blur(18px) saturate(175%);
+  -webkit-backdrop-filter: blur(18px) saturate(175%);
+  border: 1px solid rgba(255, 255, 255, 0.62);
+  box-shadow: 0 4px 14px -6px rgba(22, 40, 82, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.85);
+  margin-bottom: 8px;
+  padding: 11px 12px;
+  transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), background 0.16s ease, box-shadow 0.18s ease;
+}
+
+[data-style="liquid"][data-theme="dark"] .sub-row {
+  background: rgba(26, 33, 54, 0.48);
+  border-color: rgba(255, 255, 255, 0.12);
+  box-shadow: 0 6px 18px -6px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.16);
+}
+
+[data-style="liquid"] .sub-row:hover {
+  background: var(--bg-hover);
+  transform: translateY(-1px);
+  box-shadow: 0 10px 22px -8px rgba(22, 40, 82, 0.14), inset 0 1.5px 0 rgba(255, 255, 255, 0.94);
+}
+
+[data-style="liquid"][data-theme="dark"] .sub-row:hover {
+  box-shadow: 0 10px 24px -8px rgba(0, 0, 0, 0.50), inset 0 1px 0 rgba(255, 255, 255, 0.24);
+}
+
+/* Wide Desktop Liquid Glass Right Panel Container */
+@media (min-width: 760px) {
+  [data-style="liquid"] .upcoming-section {
+    background: rgba(255, 255, 255, 0.36);
+    backdrop-filter: blur(28px) saturate(190%);
+    -webkit-backdrop-filter: blur(28px) saturate(190%);
+    border: 1.2px solid var(--border-card);
+    border-radius: 26px;
+    padding: 18px 20px 10px;
+    box-shadow: var(--glass-shadow), var(--glass-specular);
+  }
+
+  [data-style="liquid"][data-theme="dark"] .upcoming-section {
+    background: rgba(20, 26, 44, 0.44);
+  }
+}
+
+/* High-Legibility Optical Frosted Liquid Glass Modals & Sheets */
+[data-style="liquid"] .sheet-backdrop {
+  background: rgba(15, 23, 42, 0.28);
+  backdrop-filter: blur(12px) saturate(140%);
+  -webkit-backdrop-filter: blur(12px) saturate(140%);
+}
+
+[data-style="liquid"] .sheet {
+  background: rgba(252, 253, 255, 0.84);
+  backdrop-filter: blur(44px) saturate(210%);
+  -webkit-backdrop-filter: blur(44px) saturate(210%);
+  border: 1.4px solid rgba(255, 255, 255, 0.86);
+  box-shadow: 0 28px 68px -12px rgba(15, 28, 64, 0.24), inset 0 1.5px 1px rgba(255, 255, 255, 0.96);
+}
+
+[data-style="liquid"][data-theme="dark"] .sheet {
+  background: rgba(18, 24, 40, 0.86);
+  border-color: rgba(255, 255, 255, 0.18);
+  box-shadow: 0 28px 68px -10px rgba(0, 0, 0, 0.68), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+}
+
+[data-style="liquid"] .stat-card,
+[data-style="liquid"] .detail-info-list,
+[data-style="liquid"] .ai-key-card,
+[data-style="liquid"] .iphone-tip-card {
+  background: rgba(255, 255, 255, 0.56);
+  border: 1px solid rgba(255, 255, 255, 0.72);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85);
+}
+
+[data-style="liquid"][data-theme="dark"] .stat-card,
+[data-style="liquid"][data-theme="dark"] .detail-info-list,
+[data-style="liquid"][data-theme="dark"] .ai-key-card,
+[data-style="liquid"][data-theme="dark"] .iphone-tip-card {
+  background: rgba(34, 43, 68, 0.54);
+  border-color: rgba(255, 255, 255, 0.12);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
+}
+
+[data-style="liquid"] .form-input,
+[data-style="liquid"] .form-select,
+[data-style="liquid"] .preset-search-input,
+[data-style="liquid"] .ai-input,
+[data-style="liquid"] .rate-input {
+  background: rgba(255, 255, 255, 0.62);
+  border-color: rgba(148, 163, 184, 0.28);
+  box-shadow: inset 0 1px 2px rgba(15, 23, 42, 0.04);
+}
+
+[data-style="liquid"][data-theme="dark"] .form-input,
+[data-style="liquid"][data-theme="dark"] .form-select,
+[data-style="liquid"][data-theme="dark"] .preset-search-input,
+[data-style="liquid"][data-theme="dark"] .ai-input,
+[data-style="liquid"][data-theme="dark"] .rate-input {
+  background: rgba(30, 38, 60, 0.66);
+  border-color: rgba(255, 255, 255, 0.14);
+}
+
+[data-style="liquid"] .segmented {
+  background: rgba(148, 163, 184, 0.16);
+  border: 1px solid rgba(255, 255, 255, 0.45);
+}
+
+[data-style="liquid"][data-theme="dark"] .segmented {
+  background: rgba(15, 20, 34, 0.55);
+  border-color: rgba(255, 255, 255, 0.10);
+}
+
+[data-style="liquid"] .seg-btn.active {
+  background: rgba(255, 255, 255, 0.90);
+  box-shadow: 0 3px 10px rgba(15, 23, 42, 0.10), inset 0 1px 0 #FFFFFF;
+}
+
+[data-style="liquid"][data-theme="dark"] .seg-btn.active {
+  background: rgba(66, 80, 118, 0.82);
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.24);
+}
+
+/* Liquid Glass PIN Lock Screen */
+[data-style="liquid"] .lock-overlay {
+  background: rgba(238, 243, 252, 0.78);
+  backdrop-filter: blur(42px) saturate(200%);
+  -webkit-backdrop-filter: blur(42px) saturate(200%);
+}
+
+[data-style="liquid"][data-theme="dark"] .lock-overlay {
+  background: rgba(8, 12, 23, 0.80);
+}
+
+[data-style="liquid"] .lock-key:not(.lock-key-ghost) {
+  background: var(--bg-card);
+  border: 1px solid var(--border-card);
+  box-shadow: var(--glass-pill-shadow);
+}
+
+[data-style="liquid"] .toast {
+  background: rgba(15, 20, 34, 0.84);
+  backdrop-filter: blur(22px) saturate(180%);
+  -webkit-backdrop-filter: blur(22px) saturate(180%);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+}
+
+[data-style="liquid"][data-theme="dark"] .toast {
+  background: rgba(244, 247, 255, 0.88);
+  color: #0B1020;
+}
