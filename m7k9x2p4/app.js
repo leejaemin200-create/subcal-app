@@ -130,7 +130,11 @@ const I18N = {
     syncConnected: '연결됨 · 종단간 암호화(AES-256) 자동 동기화',
     syncDisconnected: '미연결 · 이 기기에만 저장 중',
     syncNowBtn: '지금 동기화',
-    syncKeyBtn: '키 입력',
+    syncKeyBtn: '연결하기',
+    syncGenCodeBtn: '기기 추가 코드',
+    syncCodePlaceholder: '6자리 연동 코드 입력',
+    syncCodeHint: '다른 기기(아이폰/PC)의 (i) 메뉴에서 이 6자리 코드를 입력하세요 (10분간 유효 · 1회용)',
+    syncCodeErr: '코드가 만료되었거나 올바르지 않아요',
     syncUnlinkBtn: '해제',
     syncPairedToast: 'PC ↔ iPhone 실시간 연동이 연결되었어요 ✓',
     syncDoneToast: '동기화가 완료되었어요 ✓',
@@ -274,7 +278,11 @@ const I18N = {
     syncConnected: 'Connected · E2E AES-256 live sync',
     syncDisconnected: 'Not linked · Stored on this device only',
     syncNowBtn: 'Sync now',
-    syncKeyBtn: 'Enter key',
+    syncKeyBtn: 'Connect',
+    syncGenCodeBtn: 'Pair code',
+    syncCodePlaceholder: 'Enter 6-digit code',
+    syncCodeHint: 'Enter this 6-digit code in Settings on your other device (valid 10 min, single-use)',
+    syncCodeErr: 'Invalid or expired 6-digit code',
     syncUnlinkBtn: 'Unlink',
     syncPairedToast: 'PC ↔ iPhone cloud sync connected ✓',
     syncDoneToast: 'Synced cleanly ✓',
@@ -1784,20 +1792,32 @@ function openInfoSheet() {
     </div>
 
     <div class="setting-section-title">${tr.syncSection}</div>
-    <div class="setting-row">
-      <div>
-        <div class="setting-label">${tr.syncTitle}</div>
-        <div class="setting-desc">${Sync && Sync.getSyncKey() ? tr.syncConnected : tr.syncDisconnected}</div>
-      </div>
-      <div style="display:flex; gap:6px; flex-shrink:0;">
-        ${Sync && Sync.getSyncKey() ? `
+    ${Sync && Sync.getSyncKey() ? `
+      <div class="setting-row">
+        <div>
+          <div class="setting-label">${tr.syncTitle}</div>
+          <div class="setting-desc">${tr.syncConnected}</div>
+        </div>
+        <div style="display:flex; gap:6px; flex-shrink:0;">
           <button class="btn btn-primary btn-sm" id="btnSyncNow">${tr.syncNowBtn}</button>
           <button class="btn btn-danger btn-sm" id="btnSyncUnlink">${tr.syncUnlinkBtn}</button>
-        ` : `
-          <button class="btn btn-primary btn-sm" id="btnSyncKey">${tr.syncKeyBtn}</button>
-        `}
+        </div>
       </div>
-    </div>
+      <div id="pairCodeBox" style="padding:8px 0 4px;">
+        <button class="btn btn-secondary" id="btnGenPairCode" style="width:100%; height:38px; font-size:13px;">🔗 ${tr.syncGenCodeBtn}</button>
+      </div>
+    ` : `
+      <div class="setting-row" style="flex-direction:column; align-items:stretch; gap:8px;">
+        <div>
+          <div class="setting-label">${tr.syncTitle}</div>
+          <div class="setting-desc">${tr.syncDisconnected}</div>
+        </div>
+        <div style="display:flex; gap:8px;">
+          <input class="form-input" id="inputPairCode" type="text" inputmode="numeric" maxlength="64" placeholder="${tr.syncCodePlaceholder}" style="height:38px; flex:1;" />
+          <button class="btn btn-primary btn-sm" id="btnClaimPair" style="height:38px;">${tr.syncKeyBtn}</button>
+        </div>
+      </div>
+    `}
 
     <div class="setting-section-title">${tr.securitySection}</div>
     <div class="setting-row">
@@ -1862,14 +1882,47 @@ function openInfoSheet() {
       showToast(ok ? tr.syncDoneToast : tr.syncFailToast);
     };
   }
-  if ($('btnSyncKey')) {
-    $('btnSyncKey').onclick = async () => {
-      const input = prompt(tr.syncPrompt);
-      if (!input || !input.trim()) return;
-      Sync.setSyncKey(input.trim());
-      const ok = await Sync.pullAndReconcile({ pushIfEmpty: true });
-      openInfoSheet();
-      showToast(ok ? tr.syncPairedToast : tr.syncFailToast);
+  if ($('btnGenPairCode')) {
+    $('btnGenPairCode').onclick = async () => {
+      const btn = $('btnGenPairCode');
+      btn.disabled = true;
+      try {
+        const res = await Sync.createPairingCode();
+        const spaced = `${res.code.slice(0, 3)} ${res.code.slice(3)}`;
+        $('pairCodeBox').innerHTML = `
+          <div class="stat-card" style="text-align:center; padding:14px;">
+            <div style="font-size:28px; font-weight:800; letter-spacing:0.16em; font-variant-numeric:tabular-nums;">${spaced}</div>
+            <div style="font-size:11.5px; color:var(--text-muted); margin-top:6px;">${tr.syncCodeHint}</div>
+          </div>
+        `;
+      } catch {
+        btn.disabled = false;
+        showToast(tr.syncFailToast);
+      }
+    };
+  }
+  if ($('btnClaimPair')) {
+    $('btnClaimPair').onclick = async () => {
+      const raw = ($('inputPairCode')?.value || '').trim();
+      if (!raw) return;
+      const btn = $('btnClaimPair');
+      btn.disabled = true;
+      try {
+        const digits = raw.replace(/\D/g, '');
+        if (digits.length === 6 && raw.length <= 8) {
+          const ok = await Sync.claimPairingCode(digits);
+          if (!ok) throw new Error('PULL_FAIL');
+        } else {
+          Sync.setSyncKey(raw);
+          const ok = await Sync.pullAndReconcile({ pushIfEmpty: true, preferRemote: true });
+          if (!ok) throw new Error('PULL_FAIL');
+        }
+        closeSheet();
+        showToast(tr.syncPairedToast);
+      } catch {
+        btn.disabled = false;
+        showToast(tr.syncCodeErr);
+      }
     };
   }
   if ($('btnSyncUnlink')) {
