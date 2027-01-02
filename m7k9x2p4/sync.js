@@ -108,14 +108,46 @@
     if (!match) return false;
     const key = match[1];
     setSyncKey(key);
-    try {
-      const cleanUrl = window.location.pathname + window.location.search;
-      window.history.replaceState(null, '', cleanUrl);
-    } catch {}
+    // Keep #sync= in URL on non-standalone iOS Safari so "Add to Home Screen" preserves the sync key
+    const isIos = /iphone|ipad|ipod/i.test(navigator.userAgent);
+    const isStandalone = window.navigator.standalone === true || window.matchMedia('(display-mode: standalone)').matches;
+    if (!(isIos && !isStandalone)) {
+      try {
+        const cleanUrl = window.location.pathname + window.location.search;
+        window.history.replaceState(null, '', cleanUrl);
+      } catch {}
+    }
     return true;
   }
 
-  async function pullAndReconcile({ pushIfEmpty = true } = {}) {
+  async function createPairingCode() {
+    const key = getSyncKey();
+    if (!key) throw new Error('NO_SYNC_KEY');
+    const res = await fetch(`${SYNC_ENDPOINT}/pair`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ syncKey: key })
+    });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    return await res.json(); // { ok, code, expiresIn }
+  }
+
+  async function claimPairingCode(codeInput) {
+    const code = String(codeInput || '').replace(/\D/g, '');
+    if (code.length !== 6) throw new Error('INVALID_CODE');
+    const res = await fetch(`${SYNC_ENDPOINT}/pair/${code}`, {
+      method: 'GET',
+      cache: 'no-store'
+    });
+    if (!res.ok) throw new Error(res.status === 404 ? 'EXPIRED_CODE' : `HTTP ${res.status}`);
+    const data = await res.json();
+    if (!data.syncKey) throw new Error('INVALID_RESPONSE');
+    setSyncKey(data.syncKey);
+    const ok = await pullAndReconcile({ pushIfEmpty: true, preferRemote: true });
+    return ok;
+  }
+
+  async function pullAndReconcile({ pushIfEmpty = true, preferRemote = false } = {}) {
     const key = getSyncKey();
     if (!key || !window.crypto || !window.crypto.subtle) return false;
     if (isSyncing) return false;
@@ -146,8 +178,10 @@
 
       const remoteUpdatedAt = Number(data.updatedAt) || 0;
       const localUpdatedAt = Number(localState?.updatedAt) || 0;
+      const localSubCount = Array.isArray(localState?.subscriptions) ? localState.subscriptions.length : 0;
 
-      if (remoteUpdatedAt > localUpdatedAt) {
+      // Safely adopt remote when pairing a fresh/empty device, or when remote is newer
+      if (preferRemote || remoteUpdatedAt > localUpdatedAt || (localSubCount === 0 && remoteUpdatedAt > 0)) {
         const remoteState = await decryptPayload(aesKey, data.iv, data.ciphertext);
         remoteState.updatedAt = remoteUpdatedAt;
         if (onRemoteStateCallback) onRemoteStateCallback(remoteState);
@@ -237,7 +271,7 @@
     setStatus(getSyncKey() ? 'idle' : 'idle');
 
     if (getSyncKey()) {
-      pullAndReconcile({ pushIfEmpty: true });
+      pullAndReconcile({ pushIfEmpty: true, preferRemote: pairedFromHash });
     }
 
     if (pollTimer) clearInterval(pollTimer);
@@ -274,6 +308,8 @@
     start,
     getSyncKey,
     setSyncKey,
+    createPairingCode,
+    claimPairingCode,
     pullAndReconcile,
     pushNow,
     schedulePush,
